@@ -1,0 +1,39 @@
+@import "tailwindcss";
+@import "../styles/theme.css";
+
+@layer base {
+  body {
+    background: var(--background);
+    color: var(--text);
+    font-family: var(--font-sans);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+@utility btn {
+  @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-2 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-60;
+}
+@utility btn-primary {
+  @apply btn bg-primary text-on-primary hover:bg-primary-hover;
+}
+@utility btn-outline {
+  @apply btn border-border bg-surface text-text hover:border-accent border;
+}
+@utility btn-danger {
+  @apply btn bg-danger-soft text-danger;
+}
+@utility card {
+  @apply rounded-card border-border bg-surface shadow-card border;
+}
+@utility field {
+  @apply border-border bg-surface text-text min-h-11 w-full rounded-xl border px-3 py-2 text-base;
+}
+@utility label {
+  @apply mb-1 block text-sm font-bold;
+}
+@utility badge {
+  @apply bg-accent-soft text-accent-text inline-block rounded-full px-3 py-0.5 text-xs font-bold;
+}

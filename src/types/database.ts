@@ -1,0 +1,117 @@
+// Mirrors the Supabase-generated types. Regenerate after every migration:
+//   npx supabase gen types typescript --project-id <ref> > src/types/database.ts
+// Note: nullable save_product arguments are widened by hand (the generator cannot express them).
+
+type Table<Row, Required extends keyof Row, Relationships extends unknown[] = []> = {
+  Row: Row;
+  Insert: Pick<Row, Required> & Partial<Row>;
+  Update: Partial<Row>;
+  Relationships: Relationships;
+};
+
+type ProductRef<Name extends string, OneToOne extends boolean> = {
+  foreignKeyName: Name;
+  columns: ["product_id"];
+  isOneToOne: OneToOne;
+  referencedRelation: "products";
+  referencedColumns: ["id"];
+};
+
+export type ProductStatus = "draft" | "published" | "sold";
+export type ProductCondition = "like_new" | "good" | "fair";
+
+export type Database = {
+  public: {
+    Tables: {
+      admins: Table<{ user_id: string; created_at: string }, "user_id">;
+      categories: Table<
+        {
+          id: string;
+          name: string;
+          slug: string;
+          description: string | null;
+          created_at: string;
+          updated_at: string;
+        },
+        "name" | "slug"
+      >;
+      products: Table<
+        {
+          id: string;
+          title: string;
+          title_normalized: string | null;
+          description: string;
+          price: number | null;
+          is_negotiable: boolean;
+          condition: ProductCondition;
+          area: string;
+          category_id: string;
+          status: ProductStatus;
+          created_at: string;
+          updated_at: string;
+          published_at: string | null;
+        },
+        "title" | "description" | "condition" | "area" | "category_id",
+        [
+          {
+            foreignKeyName: "products_category_id_fkey";
+            columns: ["category_id"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["id"];
+          },
+        ]
+      >;
+      product_contacts: Table<
+        {
+          product_id: string;
+          contact_name: string | null;
+          contact_phone: string;
+          contact_whatsapp: string | null;
+        },
+        "product_id" | "contact_phone",
+        [ProductRef<"product_contacts_product_id_fkey", true>]
+      >;
+      product_images: Table<
+        {
+          id: string;
+          product_id: string;
+          storage_path: string;
+          thumbnail_path: string;
+          display_order: number;
+          created_at: string;
+        },
+        "product_id" | "storage_path" | "thumbnail_path",
+        [ProductRef<"product_images_product_id_fkey", false>]
+      >;
+      site_settings: Table<
+        { id: number; admin_whatsapp: string | null; updated_at: string },
+        never
+      >;
+    };
+    Views: Record<never, never>;
+    Functions: {
+      normalize_arabic: { Args: { value: string }; Returns: string };
+      save_product: {
+        Args: {
+          p_id: string | null;
+          p_title: string;
+          p_description: string;
+          p_price: number | null;
+          p_is_negotiable: boolean;
+          p_condition: ProductCondition;
+          p_area: string;
+          p_category_id: string;
+          p_status: ProductStatus;
+          p_contact_name: string | null;
+          p_contact_phone: string;
+          p_contact_whatsapp: string | null;
+        };
+        Returns: string;
+      };
+      set_main_image: { Args: { p_image_id: string }; Returns: undefined };
+    };
+    Enums: { product_status: ProductStatus; product_condition: ProductCondition };
+    CompositeTypes: Record<never, never>;
+  };
+};

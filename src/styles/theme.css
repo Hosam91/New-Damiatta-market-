@@ -1,0 +1,56 @@
+/*
+ * The ONLY place where colors are defined. Edit these values to restyle the whole site.
+ * Default Tailwind colors are disabled, so components can only use the names below.
+ */
+:root {
+  --primary: #14245c;
+  --primary-hover: #1d327c;
+  --on-primary: #ffffff;
+  --accent: #b8923a;
+  --accent-soft: #f4ead2;
+  --accent-text: #7a5c14;
+  --background: #faf8f3;
+  --surface: #ffffff;
+  --text: #1c1f2b;
+  --muted: #5f6475;
+  --border: #e7e1d3;
+  --success: #17663a;
+  --success-soft: #e3f3e9;
+  --danger: #a82424;
+  --danger-soft: #fbe9e9;
+  --overlay: rgb(10 16 40 / 0.65);
+
+  /* Brand colors: keep these as the platforms define them. */
+  --whatsapp: #0f7a42;
+  --facebook: #1565d8;
+  --on-brand: #ffffff;
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-overlay: var(--overlay);
+  --color-whatsapp: var(--whatsapp);
+  --color-facebook: var(--facebook);
+  --color-on-brand: var(--on-brand);
+
+  --font-sans: "Cairo Variable", system-ui, sans-serif;
+  --radius-card: 1rem;
+  --shadow-card: 0 1px 2px rgb(20 36 92 / 0.06), 0 8px 24px rgb(20 36 92 / 0.06);
+}
