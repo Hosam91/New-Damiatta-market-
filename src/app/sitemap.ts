@@ -18,6 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const slugs = new Set(data.flatMap((product) => product.categories?.slug ?? []));
   return [
     { url: `${base}/`, changeFrequency: "daily", priority: 1 },
+    { url: `${base}/sell`, changeFrequency: "monthly" },
     ...[...slugs].map((slug) => ({ url: `${base}/?category=${slug}` })),
     ...data.map((product) => ({
       url: `${base}/products/${product.id}`,

@@ -17,8 +17,17 @@ type ProductRef<Name extends string, OneToOne extends boolean> = {
   referencedColumns: ["id"];
 };
 
+type SubmissionRef<Name extends string> = {
+  foreignKeyName: Name;
+  columns: ["submission_id"];
+  isOneToOne: false;
+  referencedRelation: "submissions";
+  referencedColumns: ["id"];
+};
+
 export type ProductStatus = "draft" | "published" | "sold";
 export type ProductCondition = "like_new" | "good" | "fair";
+export type SubmissionStatus = "pending" | "approved" | "rejected";
 
 export type Database = {
   public: {
@@ -88,10 +97,83 @@ export type Database = {
         { id: number; admin_whatsapp: string | null; updated_at: string },
         never
       >;
+      submissions: Table<
+        {
+          id: string;
+          title: string;
+          description: string;
+          price: number | null;
+          is_negotiable: boolean;
+          condition: ProductCondition;
+          area: string;
+          category_id: string;
+          contact_name: string | null;
+          contact_phone: string;
+          contact_whatsapp: string | null;
+          status: SubmissionStatus;
+          reject_reason: string | null;
+          product_id: string | null;
+          created_at: string;
+          reviewed_at: string | null;
+        },
+        "title" | "description" | "condition" | "area" | "category_id" | "contact_phone",
+        [
+          {
+            foreignKeyName: "submissions_category_id_fkey";
+            columns: ["category_id"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "submissions_product_id_fkey";
+            columns: ["product_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
+            referencedColumns: ["id"];
+          },
+        ]
+      >;
+      submission_images: Table<
+        {
+          id: string;
+          submission_id: string;
+          storage_path: string;
+          thumbnail_path: string;
+          display_order: number;
+          created_at: string;
+        },
+        "submission_id" | "storage_path" | "thumbnail_path",
+        [SubmissionRef<"submission_images_submission_id_fkey">]
+      >;
     };
     Views: Record<never, never>;
     Functions: {
       normalize_arabic: { Args: { value: string }; Returns: string };
+      submit_listing: {
+        Args: {
+          p_title: string;
+          p_description: string;
+          p_price: number | null;
+          p_is_negotiable: boolean;
+          p_condition: ProductCondition;
+          p_area: string;
+          p_category_id: string;
+          p_contact_name: string | null;
+          p_contact_phone: string;
+          p_contact_whatsapp: string | null;
+        };
+        Returns: string;
+      };
+      submit_listing_image: {
+        Args: {
+          p_submission_id: string;
+          p_image_id: string;
+          p_extension: string;
+          p_display_order: number;
+        };
+        Returns: undefined;
+      };
       save_product: {
         Args: {
           p_id: string | null;
@@ -111,7 +193,11 @@ export type Database = {
       };
       set_main_image: { Args: { p_image_id: string }; Returns: undefined };
     };
-    Enums: { product_status: ProductStatus; product_condition: ProductCondition };
+    Enums: {
+      product_status: ProductStatus;
+      product_condition: ProductCondition;
+      submission_status: SubmissionStatus;
+    };
     CompositeTypes: Record<never, never>;
   };
 };

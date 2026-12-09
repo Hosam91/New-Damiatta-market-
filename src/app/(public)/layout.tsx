@@ -19,12 +19,15 @@ export default async function PublicLayout({ children }: { children: React.React
           <Link href="/" aria-label={t.site.name}>
             <Logo className="size-12" />
           </Link>
-          <div>
+          <div className="flex-1">
             <Link href="/" className="text-2xl font-extrabold">
               {t.site.name}
             </Link>
             <p className="text-sm opacity-80">{t.site.tagline}</p>
           </div>
+          <Link href="/sell" className="btn-outline bg-surface shrink-0">
+            {t.site.sell}
+          </Link>
         </div>
       </header>
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">{children}</main>

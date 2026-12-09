@@ -7,6 +7,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   await requireAdmin();
   const links = [
     ["/admin/products", t.admin.products],
+    ["/admin/submissions", t.admin.submissions],
     ["/admin/categories", t.admin.categories],
     ["/admin/settings", t.admin.settings],
     ["/", t.admin.viewSite],
