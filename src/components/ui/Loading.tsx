@@ -1,6 +1,6 @@
 import { t } from "@/i18n";
 
-export default function Loading() {
+export function Loading() {
   return (
     <p role="status" className="text-muted py-20 text-center">
       {t.common.loading}

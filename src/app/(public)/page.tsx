@@ -1,14 +1,45 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { JsonLd } from "@/components/ui/JsonLd";
 import { Pagination } from "@/components/ui/Pagination";
 import { listCategories } from "@/features/categories/queries";
 import { ProductCard } from "@/features/products/components/ProductCard";
 import { SearchBox } from "@/features/products/components/SearchBox";
 import { listPublicProducts, PUBLIC_PAGE_SIZE } from "@/features/products/queries";
 import { t } from "@/i18n";
+import { siteUrl } from "@/lib/env";
 import { firstParam, parsePage } from "@/lib/pagination";
 import { publicClient } from "@/lib/supabase/public";
+
+/** Each category and page is its own indexable URL; search results are not indexed. */
+export async function generateMetadata({ searchParams }: PageProps<"/">): Promise<Metadata> {
+  const query = await searchParams;
+  const slug = firstParam(query.category) ?? "";
+  const page = parsePage(firstParam(query.page));
+  const categories = slug ? await listCategories(publicClient()) : [];
+  const category = categories.find((item) => item.slug === slug);
+
+  const params = new URLSearchParams();
+  if (category) params.set("category", category.slug);
+  if (page > 1) params.set("page", String(page));
+
+  const base = category ? `${category.name} - ${t.seo.categorySuffix}` : t.seo.homeTitle;
+  const title = page > 1 ? `${base} - ${t.seo.page} ${page}` : base;
+  const description = category
+    ? category.description || `${base}. ${t.seo.categoryIntro}`
+    : t.site.description;
+  const url = params.size ? `/?${params}` : "/";
+
+  return {
+    title: { absolute: category ? `${title} | ${t.site.name}` : title },
+    description,
+    alternates: { canonical: url },
+    openGraph: { title, description, url, siteName: t.site.name, locale: "ar_EG", type: "website" },
+    robots: firstParam(query.q) ? { index: false, follow: true } : undefined,
+  };
+}
 
 export default async function HomePage({ searchParams }: PageProps<"/">) {
   const query = await searchParams;
@@ -49,7 +80,24 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
 
   return (
     <>
-      <h1 className="sr-only">{t.site.name}</h1>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: t.site.name,
+          alternateName: t.seo.heading,
+          url: `${siteUrl()}/`,
+          inLanguage: "ar-EG",
+        }}
+      />
+      <header className="mb-4">
+        <h1 className="text-primary text-xl font-extrabold">
+          {category ? `${category.name} - ${t.seo.categorySuffix}` : t.seo.heading}
+        </h1>
+        <p className="text-muted text-sm">
+          {category ? category.description || t.seo.categoryIntro : t.seo.intro}
+        </p>
+      </header>
       <Suspense>
         <SearchBox />
       </Suspense>

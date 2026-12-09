@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FacebookIcon, PhoneIcon, WhatsappIcon } from "@/components/ui/Icons";
+import { JsonLd } from "@/components/ui/JsonLd";
 import { Gallery } from "@/features/products/components/Gallery";
 import { getPublicProduct } from "@/features/products/queries";
 import { t } from "@/i18n";
@@ -16,13 +17,14 @@ export async function generateMetadata({ params }: PageProps<"/products/[id]">):
   if (!product) return { title: t.product.notFound };
 
   const price = product.status === "sold" ? t.product.sold : formatPrice(product.price);
-  const title = `${product.title} - ${price}`;
+  const title = `${product.title} مستعمل في دمياط الجديدة - ${price}`;
   const description = product.description.slice(0, 160);
   const image = product.product_images[0];
 
   return {
     title,
     description,
+    alternates: { canonical: `/products/${product.id}` },
     openGraph: {
       title,
       description,
@@ -54,6 +56,27 @@ export default async function ProductPage({ params }: PageProps<"/products/[id]"
 
   return (
     <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Product",
+          name: product.title,
+          description: product.description,
+          category: product.categories?.name,
+          image: product.product_images.map((image) => imageUrl(image.storage_path)),
+          offers:
+            product.price === null
+              ? undefined
+              : {
+                  "@type": "Offer",
+                  url,
+                  price: product.price,
+                  priceCurrency: "EGP",
+                  itemCondition: "https://schema.org/UsedCondition",
+                  availability: `https://schema.org/${sold ? "SoldOut" : "InStock"}`,
+                },
+        }}
+      />
       <Link href="/" className="text-muted mb-4 inline-block text-sm underline">
         {t.common.home}
       </Link>

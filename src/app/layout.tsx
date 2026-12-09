@@ -6,9 +6,11 @@ import { siteUrl } from "@/lib/env";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
-  title: { default: t.site.name, template: `%s | ${t.site.name}` },
+  title: { default: t.seo.homeTitle, template: `%s | ${t.site.name}` },
   description: t.site.description,
   openGraph: { siteName: t.site.name, locale: "ar_EG", type: "website" },
+  // Set GOOGLE_SITE_VERIFICATION in the host to verify ownership in Google Search Console.
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

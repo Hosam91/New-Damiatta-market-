@@ -1,1 +1,1 @@
-export { default } from "@/app/(public)/loading";
+export { Loading as default } from "@/components/ui/Loading";
