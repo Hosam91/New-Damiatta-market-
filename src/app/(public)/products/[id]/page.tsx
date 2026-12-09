@@ -11,6 +11,7 @@ import { formatPrice } from "@/lib/format";
 import { facebookShareLink, whatsappLink, whatsappShareLink } from "@/lib/links";
 import { localPhone } from "@/lib/phone";
 import { imageUrl } from "@/lib/storage";
+import { defaultShareImage } from "@/lib/share";
 
 export async function generateMetadata({ params }: PageProps<"/products/[id]">): Promise<Metadata> {
   const product = await getPublicProduct((await params).id);
@@ -32,7 +33,9 @@ export async function generateMetadata({ params }: PageProps<"/products/[id]">):
       siteName: t.site.name,
       locale: "ar_EG",
       type: "website",
-      images: image ? [{ url: imageUrl(image.storage_path), alt: product.title }] : undefined,
+      images: image
+        ? [{ url: imageUrl(image.storage_path), alt: product.title }]
+        : [defaultShareImage],
     },
   };
 }

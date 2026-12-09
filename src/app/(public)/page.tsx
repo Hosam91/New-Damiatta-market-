@@ -12,6 +12,7 @@ import { t } from "@/i18n";
 import { siteUrl } from "@/lib/env";
 import { firstParam, parsePage } from "@/lib/pagination";
 import { publicClient } from "@/lib/supabase/public";
+import { defaultShareImage } from "@/lib/share";
 
 /** Each category and page is its own indexable URL; search results are not indexed. */
 export async function generateMetadata({ searchParams }: PageProps<"/">): Promise<Metadata> {
@@ -36,7 +37,15 @@ export async function generateMetadata({ searchParams }: PageProps<"/">): Promis
     title: { absolute: category ? `${title} | ${t.site.name}` : title },
     description,
     alternates: { canonical: url },
-    openGraph: { title, description, url, siteName: t.site.name, locale: "ar_EG", type: "website" },
+    openGraph: {
+      title,
+      description,
+      url,
+      siteName: t.site.name,
+      locale: "ar_EG",
+      type: "website",
+      images: [defaultShareImage],
+    },
     robots: firstParam(query.q) ? { index: false, follow: true } : undefined,
   };
 }

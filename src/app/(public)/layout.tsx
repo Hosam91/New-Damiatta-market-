@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AdvertiseButton } from "@/components/layout/AdvertiseButton";
+import { Logo } from "@/components/ui/Logo";
 import { getAdminWhatsapp } from "@/features/settings/queries";
 import { t } from "@/i18n";
 import { publicClient } from "@/lib/supabase/public";
@@ -14,11 +15,16 @@ export default async function PublicLayout({ children }: { children: React.React
   return (
     <div className="flex min-h-screen flex-col">
       <header className="bg-primary text-on-primary border-accent border-b-4">
-        <div className="mx-auto max-w-6xl px-4 py-5">
-          <Link href="/" className="text-2xl font-extrabold">
-            {t.site.name}
+        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-4">
+          <Link href="/" aria-label={t.site.name}>
+            <Logo className="size-12" />
           </Link>
-          <p className="text-sm opacity-80">{t.site.tagline}</p>
+          <div>
+            <Link href="/" className="text-2xl font-extrabold">
+              {t.site.name}
+            </Link>
+            <p className="text-sm opacity-80">{t.site.tagline}</p>
+          </div>
         </div>
       </header>
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">{children}</main>
