@@ -1,4 +1,4 @@
-# سوق دمياط الجديدة — New Damietta used-products marketplace
+# سوق دمياط — Damietta used-products marketplace
 
 Arabic (RTL), display-only listings. Only admins publish; visitors browse, share and contact
 sellers on WhatsApp or by phone. Full requirements: [docs/specification.md](docs/specification.md).

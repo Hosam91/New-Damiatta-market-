@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/products/[id]">):
   if (!product) return { title: t.product.notFound };
 
   const price = product.status === "sold" ? t.product.sold : formatPrice(product.price);
-  const title = `${product.title} مستعمل في دمياط الجديدة - ${price}`;
+  const title = `${product.title} مستعمل في دمياط - ${price}`;
   const description = product.description.slice(0, 160);
   const image = product.product_images[0];
 
