@@ -12,7 +12,8 @@ export function ProductCard({ product, eager }: { product: ProductCardData; eage
       href={`/products/${product.id}`}
       className="card hover:border-accent group flex h-full flex-col overflow-hidden transition"
     >
-      <div className="bg-accent-soft text-accent-text flex aspect-[4/3] items-center justify-center text-sm">
+      {/* overflow-hidden keeps the 4:3 frame fixed: without it a tall photo stretches the card. */}
+      <div className="bg-accent-soft text-accent-text flex aspect-[4/3] items-center justify-center overflow-hidden text-sm">
         {image ? (
           <img
             src={imageUrl(image.thumbnail_path)}

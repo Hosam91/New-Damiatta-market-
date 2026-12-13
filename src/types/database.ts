@@ -118,6 +118,12 @@ export type Database = {
         "product_id" | "storage_path" | "thumbnail_path",
         [ProductRef<"product_images_product_id_fkey", false>]
       >;
+      daily_visitors: Table<{ day: string; visitor: string; views: number }, "day" | "visitor">;
+      daily_product_views: Table<
+        { day: string; product_id: string; views: number },
+        "day" | "product_id",
+        [ProductRef<"daily_product_views_product_id_fkey", false>]
+      >;
       site_settings: Table<
         { id: number; admin_whatsapp: string | null; updated_at: string },
         never
@@ -220,6 +226,18 @@ export type Database = {
         Returns: string;
       };
       set_main_image: { Args: { p_image_id: string }; Returns: undefined };
+      record_visit: {
+        Args: { p_visitor: string; p_product_id?: string | null };
+        Returns: undefined;
+      };
+      visit_stats: {
+        Args: { p_days: number };
+        Returns: { day: string; visitors: number; views: number }[];
+      };
+      top_viewed_products: {
+        Args: { p_days: number; p_limit?: number };
+        Returns: { product_id: string; title: string; views: number }[];
+      };
       import_listings: {
         Args: { p_source: ProductSource; p_items: ImportedListing[] };
         Returns: { created: number; updated: number; failed: number }[];

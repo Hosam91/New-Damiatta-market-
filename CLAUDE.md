@@ -66,6 +66,10 @@ or `security definer` SQL functions.
   `isExternalImage()`. They are written only by the `import_listings` / `hide_missing_imports` SQL
   functions; the admin UI can hide/show them but not edit or delete them. The importer never
   changes the status of an existing row, so an admin's hide sticks.
+- **Visitor stats:** `VisitTracker` (public layout) beacons each pathname to `/api/visit`, which
+  hashes Cairo day + IP + user agent (+ `VISIT_SALT`) and calls `record_visit`. Tables
+  `daily_visitors` / `daily_product_views` are admin-read-only; the dashboard reads them through
+  `visit_stats` / `top_viewed_products`.
 - **Public submission spam guard:** honeypot field + minimum fill time, checked server-side in
   `submitListing`.
 

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { Pagination } from "@/components/ui/Pagination";
 import { listCategories } from "@/features/categories/queries";
+import { FilterSelect } from "@/features/products/components/FilterSelect";
 import { ProductCard } from "@/features/products/components/ProductCard";
 import { SearchBox } from "@/features/products/components/SearchBox";
 import { listPublicProducts, PUBLIC_PAGE_SIZE } from "@/features/products/queries";
@@ -85,28 +85,6 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   if (city) params.city = city.slug;
   if (outOfRange) redirect(`/?${new URLSearchParams(params)}`);
 
-  const chip = (href: string, label: string, active: boolean) => (
-    <Link
-      key={href}
-      href={href}
-      scroll={false}
-      aria-current={active ? "page" : undefined}
-      className="border-border bg-surface aria-[current=page]:bg-primary aria-[current=page]:text-on-primary aria-[current=page]:border-primary shrink-0 rounded-full border px-4 py-2 text-sm font-bold"
-    >
-      {label}
-    </Link>
-  );
-  /** A filter link keeps the search and the other filter, and returns to page 1. */
-  const filterHref = (change: { category?: string | null; city?: string | null }) => {
-    const next = new URLSearchParams();
-    if (search) next.set("q", search);
-    const categorySlug = change.category === undefined ? category?.slug : change.category;
-    const citySlug = change.city === undefined ? city?.slug : change.city;
-    if (categorySlug) next.set("category", categorySlug);
-    if (citySlug) next.set("city", citySlug);
-    return next.size ? `/?${next}` : "/";
-  };
-
   return (
     <>
       <JsonLd
@@ -130,18 +108,26 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       <Suspense>
         <SearchBox />
       </Suspense>
-      <nav aria-label={t.product.categories} className="mt-1 flex gap-2 overflow-x-auto pb-2">
-        {chip(filterHref({ category: null }), t.common.all, !category)}
-        {categories.map((item) =>
-          chip(filterHref({ category: item.slug }), item.name, item.id === category?.id),
-        )}
-      </nav>
-      <nav aria-label={t.product.cities} className="mt-1 flex gap-2 overflow-x-auto pb-2">
-        {chip(filterHref({ city: null }), t.product.allCities, !city)}
-        {CITIES.map((item) =>
-          chip(filterHref({ city: item.slug }), item.name, item.slug === city?.slug),
-        )}
-      </nav>
+      <form action="/" className="mt-1 flex gap-3">
+        {search && <input type="hidden" name="q" value={search} />}
+        <FilterSelect
+          name="category"
+          label={t.product.category}
+          allLabel={t.product.allCategories}
+          options={categories.map((item) => ({ value: item.slug, label: item.name }))}
+          value={category?.slug ?? ""}
+        />
+        <FilterSelect
+          name="city"
+          label={t.product.city}
+          allLabel={t.product.allCities}
+          options={CITIES.map((item) => ({ value: item.slug, label: item.name }))}
+          value={city?.slug ?? ""}
+        />
+        <noscript>
+          <button className="btn-outline mt-6">{t.common.search}</button>
+        </noscript>
+      </form>
 
       <p className="text-muted my-3 text-sm">
         {t.product.resultsCount}: {total}

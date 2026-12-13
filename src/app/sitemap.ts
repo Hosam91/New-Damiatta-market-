@@ -14,7 +14,7 @@ async function publishedProducts() {
   for (let from = 0; from < MAX_PRODUCTS; from += PAGE) {
     const { data, error } = await publicClient()
       .from("products")
-      .select("id, updated_at, categories(slug)")
+      .select("id, updated_at, city, categories(slug)")
       .eq("status", "published")
       .order("published_at", { ascending: false })
       .order("id")
@@ -26,16 +26,18 @@ async function publishedProducts() {
   return products;
 }
 
-/** Home, categories that have listings, and published products (newest first). */
+/** Home, categories and cities that have listings, and published products (newest first). */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const data = await publishedProducts();
 
   const base = siteUrl();
   const slugs = new Set(data.flatMap((product) => product.categories?.slug ?? []));
+  const cities = new Set(data.flatMap((product) => product.city ?? []));
   return [
     { url: `${base}/`, changeFrequency: "daily", priority: 1 },
     { url: `${base}/sell`, changeFrequency: "monthly" },
     ...[...slugs].map((slug) => ({ url: `${base}/?category=${slug}` })),
+    ...[...cities].map((city) => ({ url: `${base}/?city=${city}` })),
     ...data.map((product) => ({
       url: `${base}/products/${product.id}`,
       lastModified: product.updated_at,

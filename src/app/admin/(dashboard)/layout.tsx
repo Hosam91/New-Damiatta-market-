@@ -8,6 +8,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const links = [
     ["/admin/products", t.admin.products],
     ["/admin/submissions", t.admin.submissions],
+    ["/admin/visits", t.visits.title],
     ["/admin/categories", t.admin.categories],
     ["/admin/settings", t.admin.settings],
     ["/", t.admin.viewSite],

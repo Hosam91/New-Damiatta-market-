@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AdvertiseButton } from "@/components/layout/AdvertiseButton";
 import { Logo } from "@/components/ui/Logo";
 import { getAdminWhatsapp } from "@/features/settings/queries";
+import { VisitTracker } from "@/features/visits/VisitTracker";
 import { t } from "@/i18n";
 import { publicClient } from "@/lib/supabase/public";
 
@@ -36,6 +37,7 @@ export default async function PublicLayout({ children }: { children: React.React
         {t.site.footer}
       </footer>
       {phone && <AdvertiseButton phone={phone} />}
+      <VisitTracker />
     </div>
   );
 }

@@ -19,8 +19,9 @@ export function Gallery({ images, title }: { images: Image[]; title: string }) {
 
   return (
     <div className="space-y-3">
-      <div className="card overflow-hidden">
-        <img src={selected.src} alt={title} className="aspect-[4/3] w-full object-contain" />
+      {/* Fixed 4:3 frame; the whole photo is shown inside it, whatever its shape. */}
+      <div className="card bg-accent-soft aspect-[4/3] overflow-hidden">
+        <img src={selected.src} alt={title} className="size-full object-contain" />
       </div>
       {images.length > 1 && (
         <ul className="flex gap-2 overflow-x-auto pb-1">

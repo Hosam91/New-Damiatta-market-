@@ -67,6 +67,14 @@ supabase/migrations  database schema, security policies, bucket, starter categor
 - **Schema changes** are new migration files. Never edit an applied one; update
   `src/types/database.ts` afterwards.
 
+## Visitor statistics
+
+Dashboard → الزيارات shows visitors per day (each visitor counted once a day), page views and the
+most viewed products for the last 30 days. There are no cookies and no outside service: the app
+stores only a one-way daily hash of the visitor's IP and browser, never the IP itself. Search
+engines and link previews are not counted. Optional but recommended: set `VISIT_SALT` on Vercel to
+any long random text, so the hashes cannot be reversed by guessing IP addresses.
+
 ## Dubizzle import
 
 `npm run import:dubizzle` (`-- --dry` to fetch and map without writing) reads every active
