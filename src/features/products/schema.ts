@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { ErrorKey } from "@/i18n";
 import { westernDigits } from "@/lib/arabic";
+import { CITY_SLUGS } from "@/lib/cities";
 import { normalizeMobile, normalizePhone } from "@/lib/phone";
 
 const key = (value: ErrorKey) => value;
@@ -24,6 +25,7 @@ export const productSchema = z.object({
   }),
   isNegotiable: z.boolean(),
   condition: z.enum(["like_new", "good", "fair"]),
+  city: z.enum(CITY_SLUGS, key("city")),
   area: text(2, 80, "area"),
   categoryId: z.uuid(key("category")),
   status: z.enum(["draft", "published", "sold"]),

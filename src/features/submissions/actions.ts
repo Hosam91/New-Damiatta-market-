@@ -37,6 +37,7 @@ export async function submitListing(
     p_is_negotiable: value.isNegotiable,
     p_condition: value.condition,
     p_area: value.area,
+    p_city: value.city,
     p_category_id: value.categoryId,
     p_contact_name: value.contactName,
     p_contact_phone: value.contactPhone,
@@ -102,7 +103,7 @@ export async function approveSubmission(_: ActionState, form: FormData): Promise
   const { data: submission, error: readError } = await supabase
     .from("submissions")
     .select(
-      "title, description, price, is_negotiable, condition, area, category_id, contact_name, contact_phone, contact_whatsapp, submission_images(id, storage_path, thumbnail_path, display_order)",
+      "title, description, price, is_negotiable, condition, area, city, category_id, contact_name, contact_phone, contact_whatsapp, submission_images(id, storage_path, thumbnail_path, display_order)",
     )
     .eq("id", id.data)
     .eq("status", "pending")
@@ -118,6 +119,7 @@ export async function approveSubmission(_: ActionState, form: FormData): Promise
     p_is_negotiable: submission.is_negotiable,
     p_condition: submission.condition,
     p_area: submission.area,
+    p_city: submission.city,
     p_category_id: submission.category_id,
     p_status: "draft",
     p_contact_name: submission.contact_name,

@@ -43,6 +43,21 @@ const SUB_CATEGORIES = {
 };
 const FALLBACK_CATEGORY = "other";
 
+/** Our city slugs are Dubizzle's level-2 location slugs (see src/lib/cities.ts). */
+const CITIES = new Set([
+  "new-damietta",
+  "damietta-city",
+  "ras-al-bar",
+  "kafr-saad",
+  "fareskour",
+  "kafr-al-bateekh",
+  "zarqa",
+  "ezbet-al-burj",
+  "saro",
+  "mit-abughalb",
+  "markaz-el-rodah",
+]);
+
 // ---------- settings ----------
 
 function loadEnvFile(path) {
@@ -164,6 +179,11 @@ function area(listing) {
   return value.length >= 2 ? value : "دمياط";
 }
 
+function city(listing) {
+  const slug = (listing.location ?? []).find((place) => place.level === 2)?.slug;
+  return CITIES.has(slug) ? slug : null;
+}
+
 function images(listing) {
   const photos = (listing.photos ?? []).length > 0 ? listing.photos : [listing.coverPhoto];
   return photos
@@ -195,6 +215,7 @@ function toListing(listing, categoryIds) {
     is_negotiable: ["negotiable", "arranged"].includes(listing.extraFields?.price_type),
     condition: condition(listing),
     area: area(listing),
+    city: city(listing),
     category_id: categoryIds.get(categorySlug(listing)),
     published_at: listing.createdAt ? new Date(listing.createdAt * 1000).toISOString() : null,
     images: images(listing),

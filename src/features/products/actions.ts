@@ -33,6 +33,7 @@ export async function saveProduct(
     p_is_negotiable: value.isNegotiable,
     p_condition: value.condition,
     p_area: value.area,
+    p_city: value.city,
     p_category_id: value.categoryId,
     p_status: value.status,
     p_contact_name: value.contactName,

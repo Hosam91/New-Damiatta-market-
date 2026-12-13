@@ -7,7 +7,7 @@ export async function listPendingSubmissions(supabase: SupabaseClient<Database>)
   const { data, error } = await supabase
     .from("submissions")
     .select(
-      "id, title, description, price, is_negotiable, condition, area, categories(name), contact_name, contact_phone, contact_whatsapp, created_at, submission_images(id, thumbnail_path, display_order)",
+      "id, title, description, price, is_negotiable, condition, area, city, categories(name), contact_name, contact_phone, contact_whatsapp, created_at, submission_images(id, thumbnail_path, display_order)",
     )
     .eq("status", "pending")
     .order("created_at")

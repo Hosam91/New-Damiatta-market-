@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { t, type ErrorKey } from "@/i18n";
+import { CITIES, type City } from "@/lib/cities";
 import { imageUrl, MAX_IMAGES } from "@/lib/storage";
 import { localPhone } from "@/lib/phone";
 import type { ProductCondition, ProductStatus } from "@/types/database";
@@ -72,6 +73,7 @@ export function ProductForm({ categories, product }: Props) {
       price: field("price"),
       isNegotiable: form.get("isNegotiable") === "on",
       condition: field("condition") as ProductCondition,
+      city: field("city") as City,
       area: field("area"),
       categoryId: field("categoryId"),
       status,
@@ -197,6 +199,19 @@ export function ProductForm({ categories, product }: Props) {
             {Object.entries(t.product.conditions).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span className="label">{t.form.city}</span>
+          <select className="field" name="city" defaultValue={product?.city ?? ""} required>
+            <option value="" disabled>
+              {t.form.chooseCity}
+            </option>
+            {CITIES.map((city) => (
+              <option key={city.slug} value={city.slug}>
+                {city.name}
               </option>
             ))}
           </select>

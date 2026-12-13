@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { ImagePicker } from "@/features/products/components/ImagePicker";
 import { ImageError, prepareImage, type PreparedImage } from "@/features/products/image-processing";
 import { t, type ErrorKey } from "@/i18n";
+import { CITIES, type City } from "@/lib/cities";
 import { MAX_IMAGES } from "@/lib/storage";
 import { submitListing } from "../actions";
 import { submissionSchema, type SubmissionInput } from "../schema";
@@ -56,6 +57,7 @@ export function SubmissionForm({ categories }: Props) {
       price: field("price"),
       isNegotiable: form.get("isNegotiable") === "on",
       condition: field("condition") as SubmissionInput["condition"],
+      city: field("city") as City,
       area: field("area"),
       categoryId: field("categoryId"),
       contactName: field("contactName"),
@@ -159,6 +161,19 @@ export function SubmissionForm({ categories }: Props) {
             {Object.entries(t.product.conditions).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span className="label">{t.form.city}</span>
+          <select className="field" name="city" defaultValue={""} required>
+            <option value="" disabled>
+              {t.form.chooseCity}
+            </option>
+            {CITIES.map((city) => (
+              <option key={city.slug} value={city.slug}>
+                {city.name}
               </option>
             ))}
           </select>

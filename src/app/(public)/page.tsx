@@ -10,31 +10,44 @@ import { SearchBox } from "@/features/products/components/SearchBox";
 import { listPublicProducts, PUBLIC_PAGE_SIZE } from "@/features/products/queries";
 import { t } from "@/i18n";
 import { siteUrl } from "@/lib/env";
+import { CITIES, findCity } from "@/lib/cities";
 import { firstParam, parsePage } from "@/lib/pagination";
 import { publicClient } from "@/lib/supabase/public";
 import { defaultShareImage } from "@/lib/share";
 
-/** Each category and page is its own indexable URL; search results are not indexed. */
+/** "Furniture - used for sale in Damietta", narrowed to a city when one is chosen. */
+function heading(categoryName?: string, cityName?: string) {
+  if (categoryName && cityName) return `${categoryName} مستعمل للبيع في ${cityName}`;
+  if (categoryName) return `${categoryName} - ${t.seo.categorySuffix}`;
+  if (cityName) return `${t.seo.cityPrefix} ${cityName}`;
+  return null;
+}
+
+/** Each category, city and page is its own indexable URL; search results are not indexed. */
 export async function generateMetadata({ searchParams }: PageProps<"/">): Promise<Metadata> {
   const query = await searchParams;
   const slug = firstParam(query.category) ?? "";
   const page = parsePage(firstParam(query.page));
   const categories = slug ? await listCategories(publicClient()) : [];
   const category = categories.find((item) => item.slug === slug);
+  const city = findCity(firstParam(query.city));
 
   const params = new URLSearchParams();
   if (category) params.set("category", category.slug);
+  if (city) params.set("city", city.slug);
   if (page > 1) params.set("page", String(page));
 
-  const base = category ? `${category.name} - ${t.seo.categorySuffix}` : t.seo.homeTitle;
+  const base = heading(category?.name, city?.name) ?? t.seo.homeTitle;
   const title = page > 1 ? `${base} - ${t.seo.page} ${page}` : base;
-  const description = category
-    ? category.description || `${base}. ${t.seo.categoryIntro}`
-    : t.site.description;
+  const description = category?.description
+    ? category.description
+    : category || city
+      ? `${base}. ${t.seo.categoryIntro}`
+      : t.site.description;
   const url = params.size ? `/?${params}` : "/";
 
   return {
-    title: { absolute: category ? `${title} | ${t.site.name}` : title },
+    title: { absolute: category || city ? `${title} | ${t.site.name}` : title },
     description,
     alternates: { canonical: url },
     openGraph: {
@@ -58,15 +71,18 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
 
   const categories = await listCategories(publicClient());
   const category = categories.find((item) => item.slug === slug) ?? null;
+  const city = findCity(firstParam(query.city));
   const { products, total, outOfRange } = await listPublicProducts({
     search,
     categoryId: category?.id ?? null,
+    city: city?.slug ?? null,
     page,
   });
 
   const params: Record<string, string> = {};
   if (search) params.q = search;
   if (category) params.category = category.slug;
+  if (city) params.city = city.slug;
   if (outOfRange) redirect(`/?${new URLSearchParams(params)}`);
 
   const chip = (href: string, label: string, active: boolean) => (
@@ -80,10 +96,14 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       {label}
     </Link>
   );
-  const categoryHref = (target?: string) => {
+  /** A filter link keeps the search and the other filter, and returns to page 1. */
+  const filterHref = (change: { category?: string | null; city?: string | null }) => {
     const next = new URLSearchParams();
     if (search) next.set("q", search);
-    if (target) next.set("category", target);
+    const categorySlug = change.category === undefined ? category?.slug : change.category;
+    const citySlug = change.city === undefined ? city?.slug : change.city;
+    if (categorySlug) next.set("category", categorySlug);
+    if (citySlug) next.set("city", citySlug);
     return next.size ? `/?${next}` : "/";
   };
 
@@ -101,19 +121,25 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       />
       <header className="mb-4">
         <h1 className="text-primary text-xl font-extrabold">
-          {category ? `${category.name} - ${t.seo.categorySuffix}` : t.seo.heading}
+          {heading(category?.name, city?.name) ?? t.seo.heading}
         </h1>
         <p className="text-muted text-sm">
-          {category ? category.description || t.seo.categoryIntro : t.seo.intro}
+          {category?.description || (category || city ? t.seo.categoryIntro : t.seo.intro)}
         </p>
       </header>
       <Suspense>
         <SearchBox />
       </Suspense>
       <nav aria-label={t.product.categories} className="mt-1 flex gap-2 overflow-x-auto pb-2">
-        {chip(categoryHref(), t.common.all, !category)}
+        {chip(filterHref({ category: null }), t.common.all, !category)}
         {categories.map((item) =>
-          chip(categoryHref(item.slug), item.name, item.id === category?.id),
+          chip(filterHref({ category: item.slug }), item.name, item.id === category?.id),
+        )}
+      </nav>
+      <nav aria-label={t.product.cities} className="mt-1 flex gap-2 overflow-x-auto pb-2">
+        {chip(filterHref({ city: null }), t.product.allCities, !city)}
+        {CITIES.map((item) =>
+          chip(filterHref({ city: item.slug }), item.name, item.slug === city?.slug),
         )}
       </nav>
 

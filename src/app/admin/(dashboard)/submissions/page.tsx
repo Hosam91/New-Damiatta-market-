@@ -1,4 +1,5 @@
 import { requireAdmin } from "@/features/auth/guard";
+import { placeLabel } from "@/lib/cities";
 import { ApproveForm, RejectForm } from "@/features/submissions/components/ReviewActions";
 import { listPendingSubmissions, signSubmissionThumbnails } from "@/features/submissions/queries";
 import { t } from "@/i18n";
@@ -51,7 +52,7 @@ export default async function SubmissionsPage() {
                   <p className="font-bold">{submission.title}</p>
                   <p className="text-muted text-sm">
                     {formatPrice(submission.price)} · {submission.categories?.name} ·{" "}
-                    {submission.area}
+                    {placeLabel(submission.city, submission.area)}
                   </p>
                   <p className="mt-1 text-sm">{submission.description}</p>
                   <p className="text-muted mt-1 text-sm">

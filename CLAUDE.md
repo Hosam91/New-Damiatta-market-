@@ -74,6 +74,10 @@ or `security definer` SQL functions.
 - **All UI text** lives in `src/i18n/ar.ts` (accessed as `t`); don't hardcode strings in components.
 - **Colors** are defined only in `src/styles/theme.css`; Tailwind's default palette is disabled, so
   only the theme's color names work.
+- **Cities** (`products.city`, `submissions.city`) come from a fixed list: the `public.city`
+  domain in SQL, `src/lib/cities.ts` in the app and a `CITIES` set in the import script. Change all
+  three together. The slugs are Dubizzle's level-2 location slugs. `area` is the free-text district;
+  show the two with `placeLabel()`.
 - **Arabic search normalization** (أ/إ/آ/ا, ى/ي, ة/ه, diacritics) exists in both SQL
   `normalize_arabic` and `src/lib/arabic.ts` — change them together.
 - **Schema changes** are new files in `supabase/migrations/`; never edit an applied migration. Update

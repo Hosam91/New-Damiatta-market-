@@ -7,6 +7,7 @@ import { Gallery } from "@/features/products/components/Gallery";
 import { getPublicProduct } from "@/features/products/queries";
 import { t } from "@/i18n";
 import { siteUrl } from "@/lib/env";
+import { placeLabel } from "@/lib/cities";
 import { formatPrice } from "@/lib/format";
 import { facebookShareLink, whatsappLink, whatsappShareLink } from "@/lib/links";
 import { localPhone } from "@/lib/phone";
@@ -54,7 +55,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[id]"
   const details = [
     [t.product.category, product.categories?.name],
     [t.product.condition, t.product.conditions[product.condition]],
-    [t.product.area, product.area],
+    [t.product.area, placeLabel(product.city, product.area)],
   ] as const;
 
   return (

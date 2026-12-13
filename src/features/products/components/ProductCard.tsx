@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { t } from "@/i18n";
+import { placeLabel } from "@/lib/cities";
 import { formatPrice } from "@/lib/format";
 import { imageUrl } from "@/lib/storage";
 import type { ProductCardData } from "../queries";
@@ -33,7 +34,7 @@ export function ProductCard({ product, eager }: { product: ProductCardData; eage
         <p className="text-muted mt-auto text-xs">
           {product.categories?.name} · {t.product.conditions[product.condition]}
         </p>
-        <p className="text-muted text-xs">{product.area}</p>
+        <p className="text-muted text-xs">{placeLabel(product.city, product.area)}</p>
       </div>
     </Link>
   );

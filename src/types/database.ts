@@ -2,6 +2,8 @@
 //   npx supabase gen types typescript --project-id <ref> > src/types/database.ts
 // Note: nullable save_product arguments are widened by hand (the generator cannot express them).
 
+import type { City } from "@/lib/cities";
+
 type Table<Row, Required extends keyof Row, Relationships extends unknown[] = []> = {
   Row: Row;
   Insert: Pick<Row, Required> & Partial<Row>;
@@ -29,6 +31,7 @@ export type ProductStatus = "draft" | "published" | "sold";
 export type ProductCondition = "like_new" | "good" | "fair";
 export type SubmissionStatus = "pending" | "approved" | "rejected";
 export type ProductSource = "dubizzle";
+export type { City };
 
 /** One item of import_listings' p_items. Image values are full https:// URLs. */
 export type ImportedListing = {
@@ -40,6 +43,7 @@ export type ImportedListing = {
   is_negotiable: boolean;
   condition: ProductCondition;
   area: string;
+  city: City | null;
   category_id: string;
   published_at: string | null;
   images: { full: string; thumb: string }[];
@@ -70,6 +74,7 @@ export type Database = {
           is_negotiable: boolean;
           condition: ProductCondition;
           area: string;
+          city: City | null;
           category_id: string;
           status: ProductStatus;
           created_at: string;
@@ -126,6 +131,7 @@ export type Database = {
           is_negotiable: boolean;
           condition: ProductCondition;
           area: string;
+          city: City | null;
           category_id: string;
           contact_name: string | null;
           contact_phone: string;
@@ -182,6 +188,7 @@ export type Database = {
           p_contact_name: string | null;
           p_contact_phone: string;
           p_contact_whatsapp: string | null;
+          p_city?: City | null;
         };
         Returns: string;
       };
@@ -208,6 +215,7 @@ export type Database = {
           p_contact_name: string | null;
           p_contact_phone: string;
           p_contact_whatsapp: string | null;
+          p_city?: City | null;
         };
         Returns: string;
       };

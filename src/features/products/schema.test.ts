@@ -7,6 +7,7 @@ const valid: ProductInput = {
   price: "١٬٥٠٠",
   isNegotiable: true,
   condition: "good",
+  city: "new-damietta",
   area: "الحي الأول",
   categoryId: "3f1c2b9a-8d4e-4c7a-9b1f-2a6d5e8c4f10",
   status: "draft",
@@ -23,6 +24,10 @@ describe("productSchema", () => {
       contactPhone: "+201012345678",
       contactWhatsapp: null,
     });
+  });
+  it("requires a city from the list", () => {
+    expect(productSchema.safeParse({ ...valid, city: "" }).success).toBe(false);
+    expect(productSchema.safeParse({ ...valid, city: "cairo" as never }).success).toBe(false);
   });
   it("allows an empty price", () => {
     expect(productSchema.parse({ ...valid, price: "" }).price).toBeNull();

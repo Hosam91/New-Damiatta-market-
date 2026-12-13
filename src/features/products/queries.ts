@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { searchPatterns } from "@/lib/arabic";
+import type { City } from "@/lib/cities";
 import { pageRange } from "@/lib/pagination";
 import { publicClient } from "@/lib/supabase/public";
 import type { createClient } from "@/lib/supabase/server";
@@ -11,7 +12,7 @@ export const PUBLIC_PAGE_SIZE = 24;
 export const ADMIN_PAGE_SIZE = 20;
 
 const CARD_COLUMNS =
-  "id, title, price, is_negotiable, condition, area, status, source, source_url, categories(name), product_images(thumbnail_path, display_order, created_at)";
+  "id, title, price, is_negotiable, condition, area, city, status, source, source_url, categories(name), product_images(thumbnail_path, display_order, created_at)";
 
 /** PostgREST code returned when the requested page is past the last row. */
 const OUT_OF_RANGE = "PGRST103";
@@ -19,6 +20,7 @@ const OUT_OF_RANGE = "PGRST103";
 export async function listPublicProducts(options: {
   search: string;
   categoryId: string | null;
+  city: City | null;
   page: number;
 }) {
   let query = publicClient()
@@ -32,6 +34,7 @@ export async function listPublicProducts(options: {
     .limit(1, { referencedTable: "product_images" });
 
   if (options.categoryId) query = query.eq("category_id", options.categoryId);
+  if (options.city) query = query.eq("city", options.city);
   for (const pattern of searchPatterns(options.search)) {
     query = query.ilike("title_normalized", pattern);
   }
@@ -50,7 +53,7 @@ export const getPublicProduct = cache(async (id: string) => {
   const { data, error } = await publicClient()
     .from("products")
     .select(
-      "id, title, description, price, is_negotiable, condition, area, status, source_url, categories(id, name), product_images(id, storage_path, thumbnail_path, display_order, created_at), product_contacts(contact_name, contact_phone, contact_whatsapp)",
+      "id, title, description, price, is_negotiable, condition, area, city, status, source_url, categories(id, name), product_images(id, storage_path, thumbnail_path, display_order, created_at), product_contacts(contact_name, contact_phone, contact_whatsapp)",
     )
     .eq("id", id)
     .in("status", ["published", "sold"])
@@ -98,7 +101,7 @@ export async function getAdminProduct(supabase: AdminClient, id: string) {
   const { data, error } = await supabase
     .from("products")
     .select(
-      "id, title, description, price, is_negotiable, condition, area, category_id, status, source, source_url, product_images(id, thumbnail_path, display_order, created_at), product_contacts(contact_name, contact_phone, contact_whatsapp)",
+      "id, title, description, price, is_negotiable, condition, area, city, category_id, status, source, source_url, product_images(id, thumbnail_path, display_order, created_at), product_contacts(contact_name, contact_phone, contact_whatsapp)",
     )
     .eq("id", id)
     .order("display_order", { referencedTable: "product_images" })
