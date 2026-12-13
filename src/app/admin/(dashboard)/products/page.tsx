@@ -8,6 +8,7 @@ import { t } from "@/i18n";
 import { formatPrice } from "@/lib/format";
 import { firstParam, parsePage } from "@/lib/pagination";
 import { imageUrl } from "@/lib/storage";
+import { ImportedVisibilityForm } from "@/features/products/components/ImportedVisibilityForm";
 import { isUuid } from "@/lib/uuid";
 import type { ProductStatus } from "@/types/database";
 
@@ -110,11 +111,31 @@ export default async function AdminProductsPage({ searchParams }: PageProps<"/ad
                 >
                   {t.product.statuses[product.status]}
                 </span>
+                {product.source && <span className="badge ms-2">{t.admin.imported}</span>}
               </div>
-              <Link href={`/admin/products/${product.id}/edit`} className="btn-outline">
-                {t.common.edit}
-              </Link>
-              <DeleteProductForm id={product.id} />
+              {product.source_url ? (
+                <>
+                  <a
+                    href={product.source_url}
+                    className="btn-outline"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {t.admin.viewSource}
+                  </a>
+                  <ImportedVisibilityForm
+                    id={product.id}
+                    published={product.status === "published"}
+                  />
+                </>
+              ) : (
+                <>
+                  <Link href={`/admin/products/${product.id}/edit`} className="btn-outline">
+                    {t.common.edit}
+                  </Link>
+                  <DeleteProductForm id={product.id} />
+                </>
+              )}
             </li>
           ))}
         </ul>

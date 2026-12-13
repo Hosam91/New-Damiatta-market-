@@ -75,7 +75,11 @@ export default async function ProductPage({ params }: PageProps<"/products/[id]"
                   url,
                   price: product.price,
                   priceCurrency: "EGP",
-                  itemCondition: "https://schema.org/UsedCondition",
+                  itemCondition: `https://schema.org/${
+                    product.condition === "like_new" && product.source_url
+                      ? "NewCondition"
+                      : "UsedCondition"
+                  }`,
                   availability: `https://schema.org/${sold ? "SoldOut" : "InStock"}`,
                 },
         }}
@@ -119,6 +123,15 @@ export default async function ProductPage({ params }: PageProps<"/products/[id]"
           </div>
 
           {sold && <p className="card text-muted p-4">{t.product.soldNote}</p>}
+
+          {!sold && !contact && product.source_url && (
+            <section className="card space-y-3 p-4">
+              <p className="text-muted text-sm">{t.product.importedNote}</p>
+              <a className="btn-primary w-full" href={product.source_url} {...external}>
+                {t.product.viewOnDubizzle}
+              </a>
+            </section>
+          )}
 
           {contact && (
             <section className="card space-y-3 p-4">

@@ -5,5 +5,10 @@ export const IMAGE_BUCKET = "product-images";
 export const SUBMISSION_BUCKET = "submission-images";
 export const MAX_IMAGES = 6;
 
+/** Imported listings store full URLs on the source site; everything else is a bucket path. */
+export const isExternalImage = (path: string) => path.startsWith("https://");
+
 export const imageUrl = (path: string) =>
-  `${supabaseUrl()}/storage/v1/object/public/${IMAGE_BUCKET}/${path}`;
+  isExternalImage(path)
+    ? path
+    : `${supabaseUrl()}/storage/v1/object/public/${IMAGE_BUCKET}/${path}`;

@@ -67,6 +67,8 @@ export const ar = {
     shareFacebook: "مشاركة على فيسبوك",
     shareWhatsapp: "مشاركة على واتساب",
     notFound: "المنتج غير موجود أو لم يعد معروضًا.",
+    viewOnDubizzle: "تواصل مع البائع على دوبيزل",
+    importedNote: "الإعلان منشور على دوبيزل، والتواصل مع البائع يتم من هناك.",
     conditions: { like_new: "كالجديد", good: "جيدة", fair: "مقبولة" },
     statuses: { draft: "مسودة", published: "منشور", sold: "مباع" },
   },
@@ -106,6 +108,12 @@ export const ar = {
     whatsappNumber: "رقم واتساب الإدارة",
     whatsappHint: "يظهر في زر «أعلن عن منتجك». اتركه فارغًا لإخفاء الزر.",
     testLink: "تجربة الرابط",
+    imported: "من دوبيزل",
+    importedEditNote:
+      "هذا المنتج مستورد تلقائيًا من دوبيزل ويتم تحديثه مع كل استيراد، لذلك لا يمكن تعديله هنا. يمكنك إخفاؤه أو إظهاره.",
+    hide: "إخفاء",
+    show: "إظهار",
+    viewSource: "عرض الإعلان الأصلي",
   },
   form: {
     title: "اسم المنتج",

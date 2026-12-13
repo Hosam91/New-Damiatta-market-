@@ -6,7 +6,7 @@ import { z } from "zod";
 import { requireAdmin } from "@/features/auth/guard";
 import { t, type ErrorKey } from "@/i18n";
 import type { ActionState } from "@/lib/action-state";
-import { IMAGE_BUCKET } from "@/lib/storage";
+import { IMAGE_BUCKET, isExternalImage } from "@/lib/storage";
 import { productSchema, type ProductInput } from "./schema";
 
 function refresh() {
@@ -108,10 +108,11 @@ export async function deleteProductImage(imageId: string): Promise<ActionState> 
   if (error) return { error: t.common.genericError };
   if (!image) return { ok: true };
 
-  const removed = await supabase.storage
-    .from(IMAGE_BUCKET)
-    .remove([image.storage_path, image.thumbnail_path]);
-  if (removed.error) return { error: t.common.genericError };
+  const files = [image.storage_path, image.thumbnail_path].filter((path) => !isExternalImage(path));
+  if (files.length > 0) {
+    const removed = await supabase.storage.from(IMAGE_BUCKET).remove(files);
+    if (removed.error) return { error: t.common.genericError };
+  }
 
   const deleted = await supabase.from("product_images").delete().eq("id", imageId);
   if (deleted.error) return { error: t.common.genericError };
@@ -141,4 +142,25 @@ export async function deleteProduct(_: ActionState, form: FormData): Promise<Act
   if (error) return { error: t.common.genericError };
   refresh();
   redirect("/admin/products");
+}
+
+/**
+ * Imported listings are hidden or shown rather than deleted: a deleted one would come back
+ * with the next import, while a hidden one stays hidden (the import never changes the status
+ * of a listing it already has).
+ */
+export async function setImportedVisibility(_: ActionState, form: FormData): Promise<ActionState> {
+  const supabase = await requireAdmin();
+  const id = z.uuid().safeParse(form.get("id"));
+  if (!id.success) return { error: t.common.genericError };
+  const status = form.get("visible") === "true" ? "published" : "draft";
+
+  const { error } = await supabase
+    .from("products")
+    .update({ status })
+    .eq("id", id.data)
+    .not("source", "is", null);
+  if (error) return { error: t.common.genericError };
+  refresh();
+  return { ok: true };
 }

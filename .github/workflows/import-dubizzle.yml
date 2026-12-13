@@ -1,0 +1,30 @@
+name: Import Dubizzle listings
+
+on:
+  schedule:
+    - cron: "17 */6 * * *" # every 6 hours
+  workflow_dispatch: {} # "Run workflow" button in the Actions tab
+
+concurrency:
+  group: import-dubizzle
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run import:dubizzle
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+          IMPORT_EMAIL: ${{ secrets.IMPORT_EMAIL }}
+          IMPORT_PASSWORD: ${{ secrets.IMPORT_PASSWORD }}
+          DUBIZZLE_ES_USER: ${{ secrets.DUBIZZLE_ES_USER }}
+          DUBIZZLE_ES_PASS: ${{ secrets.DUBIZZLE_ES_PASS }}

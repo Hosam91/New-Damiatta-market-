@@ -1,7 +1,8 @@
 # سوق دمياط — Damietta used-products marketplace
 
-Arabic (RTL), display-only listings. Only admins publish; visitors browse, share and contact
-sellers on WhatsApp or by phone. Full requirements: [docs/specification.md](docs/specification.md).
+Arabic (RTL), display-only listings. Admins publish, sellers can submit a listing for approval
+(`/sell`), and active Dubizzle listings in Damietta Governorate are imported automatically. Visitors
+browse, share and contact sellers on WhatsApp or by phone (imported listings: on Dubizzle). Full requirements: [docs/specification.md](docs/specification.md).
 
 **Stack:** Next.js 16 (App Router), TypeScript, Tailwind CSS 4, Supabase (Postgres, Auth, Storage).
 
@@ -47,6 +48,7 @@ src/lib              Supabase clients, Arabic search, phone numbers, links
 src/i18n/ar.ts       all UI text
 src/styles/theme.css the only place colors are defined
 src/proxy.ts         admin session refresh and redirect
+scripts              Dubizzle import (run by .github/workflows/import-dubizzle.yml)
 supabase/migrations  database schema, security policies, bucket, starter categories
 ```
 
@@ -64,6 +66,32 @@ supabase/migrations  database schema, security policies, bucket, starter categor
   (`normalize_arabic`) and the app (`src/lib/arabic.ts`). Change them together.
 - **Schema changes** are new migration files. Never edit an applied one; update
   `src/types/database.ts` afterwards.
+
+## Dubizzle import
+
+`npm run import:dubizzle` (`-- --dry` to fetch and map without writing) reads every active
+Dubizzle listing in Damietta Governorate, except property, services, jobs, phone numbers and car
+rentals, about 2,000 listings. GitHub Actions runs it every 6 hours.
+
+- **What is stored:** title, description, price, condition, area, category (see the mapping at the
+  top of `scripts/import-dubizzle.mjs`) and up to 6 image **URLs** on Dubizzle. No images are copied
+  and no seller phone numbers are collected: the product page links to the listing on Dubizzle.
+- **Status:** new listings are published. The import never changes the status of a listing it
+  already has, so one you hide stays hidden. Imported products can be hidden or shown in the
+  dashboard but not edited or deleted (the next run would overwrite or re-create them).
+- **Removed on Dubizzle:** hidden after a complete run, unless that run saw less than 70% of the
+  published imports (a sign the run itself went wrong).
+- **Setup:**
+  1. Apply the migrations (this adds the مركبات category).
+  2. Create a second admin user for the script, as in "One-time setup" steps 2–3.
+  3. Copy `scripts/.env.example` to `scripts/.env.local` and fill it in. The search
+     credentials are the ones dubizzle.com.eg itself sends: in a logged-out browser, DevTools →
+     Network → `_msearch` → the `Authorization: Basic …` header, base64-decoded as `user:password`.
+  4. On GitHub, Settings → Secrets and variables → Actions: add the variables
+     `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and the secrets
+     `IMPORT_EMAIL`, `IMPORT_PASSWORD`, `DUBIZZLE_ES_USER` and `DUBIZZLE_ES_PASS`.
+- **If it stops working:** a 401 error means Dubizzle changed the search credentials (repeat step 3
+  and update the secrets). A different error usually means they changed the data format.
 
 ## Free-tier limits and backups
 

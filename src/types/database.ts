@@ -28,6 +28,22 @@ type SubmissionRef<Name extends string> = {
 export type ProductStatus = "draft" | "published" | "sold";
 export type ProductCondition = "like_new" | "good" | "fair";
 export type SubmissionStatus = "pending" | "approved" | "rejected";
+export type ProductSource = "dubizzle";
+
+/** One item of import_listings' p_items. Image values are full https:// URLs. */
+export type ImportedListing = {
+  source_id: string;
+  source_url: string;
+  title: string;
+  description: string;
+  price: number | null;
+  is_negotiable: boolean;
+  condition: ProductCondition;
+  area: string;
+  category_id: string;
+  published_at: string | null;
+  images: { full: string; thumb: string }[];
+};
 
 export type Database = {
   public: {
@@ -59,6 +75,10 @@ export type Database = {
           created_at: string;
           updated_at: string;
           published_at: string | null;
+          source: ProductSource | null;
+          source_id: string | null;
+          source_url: string | null;
+          last_seen_at: string | null;
         },
         "title" | "description" | "condition" | "area" | "category_id",
         [
@@ -192,6 +212,14 @@ export type Database = {
         Returns: string;
       };
       set_main_image: { Args: { p_image_id: string }; Returns: undefined };
+      import_listings: {
+        Args: { p_source: ProductSource; p_items: ImportedListing[] };
+        Returns: { created: number; updated: number; failed: number }[];
+      };
+      hide_missing_imports: {
+        Args: { p_source: ProductSource; p_seen_before: string };
+        Returns: number;
+      };
     };
     Enums: {
       product_status: ProductStatus;

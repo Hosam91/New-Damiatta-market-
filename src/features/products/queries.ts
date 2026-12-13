@@ -11,7 +11,7 @@ export const PUBLIC_PAGE_SIZE = 24;
 export const ADMIN_PAGE_SIZE = 20;
 
 const CARD_COLUMNS =
-  "id, title, price, is_negotiable, condition, area, status, categories(name), product_images(thumbnail_path, display_order, created_at)";
+  "id, title, price, is_negotiable, condition, area, status, source, source_url, categories(name), product_images(thumbnail_path, display_order, created_at)";
 
 /** PostgREST code returned when the requested page is past the last row. */
 const OUT_OF_RANGE = "PGRST103";
@@ -50,7 +50,7 @@ export const getPublicProduct = cache(async (id: string) => {
   const { data, error } = await publicClient()
     .from("products")
     .select(
-      "id, title, description, price, is_negotiable, condition, area, status, categories(id, name), product_images(id, storage_path, thumbnail_path, display_order, created_at), product_contacts(contact_name, contact_phone, contact_whatsapp)",
+      "id, title, description, price, is_negotiable, condition, area, status, source_url, categories(id, name), product_images(id, storage_path, thumbnail_path, display_order, created_at), product_contacts(contact_name, contact_phone, contact_whatsapp)",
     )
     .eq("id", id)
     .in("status", ["published", "sold"])
@@ -98,7 +98,7 @@ export async function getAdminProduct(supabase: AdminClient, id: string) {
   const { data, error } = await supabase
     .from("products")
     .select(
-      "id, title, description, price, is_negotiable, condition, area, category_id, status, product_images(id, thumbnail_path, display_order, created_at), product_contacts(contact_name, contact_phone, contact_whatsapp)",
+      "id, title, description, price, is_negotiable, condition, area, category_id, status, source, source_url, product_images(id, thumbnail_path, display_order, created_at), product_contacts(contact_name, contact_phone, contact_whatsapp)",
     )
     .eq("id", id)
     .order("display_order", { referencedTable: "product_images" })
